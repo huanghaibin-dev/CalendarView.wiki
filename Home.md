@@ -1,11 +1,87 @@
-## CalendarView介绍
+# CalenderView 详细介绍，使用请自行参考Demo！！！
 
-CalendarView是Android上一款优美、高效、可自由定制的日历控件，它基于Canvas绘制，优势也相当明显，相比其它基于RecyclerView和ListView的日历，可节省300+View的内存；同时它使用了可插拔设计，你可以像Behavior一样来设计你需要的UI，控件本身已经做好了各种坐标和逻辑，你只需要在绘制日历的地方，使用Canvas绘制你需要的UI即可，可以说是真正的万能自定义日历控件，不怕美工提需求。CalendarView本身是组合控件，因此星期栏、月视图、周视图、年视图、CalendarLayout等都有各自的作用，如果你的需求不需要他们，你完全可以忽略。
+#### 此框架的设计思想
 
-## CalendarView定制方法
-1、它支持控制周起始，不同的美工有不同的审美，你可以通过week_start_with这个attr来控件日历的周起始，支持周六、周日、周一三个（如果审美真的反人类到要周二、周三、周四等作为周起始，这种就不提供支持了，当然如果有需要，改动一个CalendaUtil这个类的几个方法即可，无非就是增加几个条件语句）
-2、既然可以定制周起始了，那肯定可以定制星期栏WeekBar，你只需要继承一下即可，需要的逻辑，父类WeekBar都已经做好
-3、定制你的周、月视图，分别继承MonthView和WeekView，两个视图的实现逻辑完全一样，自行定制，可参考demo，demo只是参考，照搬不一定满足你的需求
-4、既然说到可以定制，那肯定可以控制月视图的显示模式，例如不显示相邻两个月份的日期，这个不需要该代码，自行设置month_view_show_mode即可
+该框架采用插拔式设计（类似自定义Behavior），框架本身做好了各种逻辑，不对客户端渲染做限制，因此界面显示均由客户端自行控制。
+插拔式接口如下：
 
-## 
+```
+<attr name="month_view" format="string" /><!--自定义月视图路径-->
+<attr name="week_view" format="string" /> <!--自定义周视图路径-->
+<attr name="week_bar_view" format="string" /> <!--自定义星期栏路径-->
+
+```
+你可以按自己的需求自定义自己的视图
+
+``` 普通视图
+public class CustomMonthView extends MonthView
+
+public class CustomWeekView extends WeekView
+
+public class CustomWeekBar extends WeekBar
+
+```
+
+``` 范围选择视图
+public class CustomRangeMonthView extends RangeMonthView
+
+public class CustomRangeWeekView extends RangeWeekView
+
+```
+当定义好之后，可以自行在xml指定路径或者使用java API
+
+```
+ app:month_view="com.haibin.calendarviewproject.custom.CustomMonthView"
+ app:week_view="com.haibin.calendarviewproject.custom.CustomWeekView"
+
+ mCalendarView.setWeekView(CustomWeekView.class);
+ mCalendarView.setMonthView(CustomMonthView.class);
+ mCalendarView.setWeekBar(CustomWeekBar.class);
+
+```
+
+#### 框架常见问题
+1. 为什么仅显示周视图需要指定calendar_content_view_id？
+```
+月视图收缩后才是周视图，但月视图未收缩部分需要ContentView视图来遮挡，如果还不明白的请将ContentView背景设置为透明
+同样的，很多场景需要不断变化视图，有时仅显示周视图、有时仅月视图、有时两者都要，该框架可以充分支持这种动态变换。
+```
+2. 是否支持周末、节日等颜色单独？
+
+```
+假如你喜欢小米的日历日期快速跳转，那么你也可以使用类似的控件通过调用各种 CalendarView.scrollToCalendar() API
+```
+
+3. 是否可隐藏农历？
+```
+收到很多这样的issue，框架本身没有这种说法，该显示什么、要不要显示什么，你自己说了算，自行绘制即可，看demo！！！
+```
+
+4. 限制日期？拦截日期?
+```
+<attr name="min_year" format="integer" />
+<attr name="max_year" format="integer" />
+<attr name="min_year_month" format="integer" />
+<attr name="max_year_month" format="integer" />
+<attr name="min_year_day" format="integer" />
+<attr name="max_year_day" format="integer" />
+
+mCalendarView.setRange();//设置范围
+
+mCalendarView.setOnCalendarInterceptListener(this);//按你的条件来拦截任意日期
+
+```
+
+5. 是否支持自定义周起始？
+```
+你可以定制周一、周日、周六为视图起始时间，使用 week_start_with attr 或者 mCalendarView.setWeekStarWithXXX()
+
+```
+
+6. 关于UI的一系列问题
+```
+UI本身是靠自己绘制的，非常简单，不懂的请优先看Demo，看的懂Java自然就能看的懂怎么绘制界面
+```
+#### 写在最后
+框架本身是为了解决各种各样的场景而设计的，不是仅针对一个需求的，因为请不要问诸如：我只要XXX这样一个功能就够，为什么还需要XXX这类问题。
+
